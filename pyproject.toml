@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vector-api-to-kafka"
+version = "0.1.0"
+description = "Connector that publishes Vector Observability API data to Kafka and exposes frontend metrics endpoints."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "grpcio>=1.67,<2",
+  "grpcio-tools>=1.67,<2",
+  "httpx>=0.27,<1",
+  "kafka-python-ng>=2.2,<3",
+  "pydantic-settings>=2.6,<3",
+  "uvicorn[standard]>=0.30,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3,<9",
+  "pytest-asyncio>=0.24,<1",
+  "ruff>=0.7,<1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+

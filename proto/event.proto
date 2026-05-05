@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package event;
+
+message EventWrapper {
+  bytes raw = 1;
+}
+

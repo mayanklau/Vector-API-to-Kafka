@@ -1,0 +1,19 @@
+[api]
+enabled = true
+address = "0.0.0.0:8686"
+
+[sources.demo_logs]
+type = "demo_logs"
+format = "json"
+interval = 1.0
+
+[transforms.only_errors]
+type = "filter"
+inputs = ["demo_logs"]
+condition = 'exists(.status) && .status >= 400'
+
+[sinks.console]
+type = "console"
+inputs = ["only_errors"]
+encoding.codec = "json"
+

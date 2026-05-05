@@ -1,0 +1,152 @@
+syntax = "proto3";
+
+package vector.observability.v1;
+
+import "google/protobuf/timestamp.proto";
+import "event.proto";
+
+service ObservabilityService {
+  rpc GetMeta(GetMetaRequest) returns (GetMetaResponse);
+  rpc GetComponents(GetComponentsRequest) returns (GetComponentsResponse);
+  rpc GetAllocationTracingStatus(GetAllocationTracingStatusRequest) returns (GetAllocationTracingStatusResponse);
+  rpc StreamHeartbeat(StreamHeartbeatRequest) returns (stream StreamHeartbeatResponse);
+  rpc StreamUptime(StreamUptimeRequest) returns (stream StreamUptimeResponse);
+  rpc StreamComponentAllocatedBytes(StreamComponentAllocatedBytesRequest) returns (stream StreamComponentAllocatedBytesResponse);
+  rpc StreamComponentMetrics(StreamComponentMetricsRequest) returns (stream StreamComponentMetricsResponse);
+  rpc StreamOutputEvents(StreamOutputEventsRequest) returns (stream StreamOutputEventsResponse);
+}
+
+message GetMetaRequest {}
+
+message GetMetaResponse {
+  string version = 1;
+  string hostname = 2;
+}
+
+message GetAllocationTracingStatusRequest {}
+
+message GetAllocationTracingStatusResponse {
+  bool enabled = 1;
+}
+
+message GetComponentsRequest {
+  int32 limit = 1;
+}
+
+message GetComponentsResponse {
+  repeated Component components = 1;
+}
+
+message Component {
+  string component_id = 1;
+  ComponentType component_type = 2;
+  string on_type = 3;
+  repeated Output outputs = 4;
+  ComponentMetrics metrics = 5;
+}
+
+enum ComponentType {
+  COMPONENT_TYPE_UNSPECIFIED = 0;
+  COMPONENT_TYPE_SOURCE = 1;
+  COMPONENT_TYPE_TRANSFORM = 2;
+  COMPONENT_TYPE_SINK = 3;
+}
+
+message Output {
+  string output_id = 1;
+  int64 sent_events_total = 2;
+}
+
+message ComponentMetrics {
+  optional int64 received_bytes_total = 1;
+  optional int64 received_events_total = 2;
+  optional int64 sent_bytes_total = 3;
+  optional int64 sent_events_total = 4;
+}
+
+message StreamComponentAllocatedBytesRequest {
+  int32 interval_ms = 1;
+}
+
+enum MetricName {
+  METRIC_NAME_UNSPECIFIED = 0;
+  METRIC_NAME_RECEIVED_EVENTS_THROUGHPUT = 1;
+  METRIC_NAME_SENT_EVENTS_THROUGHPUT = 2;
+  METRIC_NAME_RECEIVED_BYTES_THROUGHPUT = 3;
+  METRIC_NAME_SENT_BYTES_THROUGHPUT = 4;
+  METRIC_NAME_RECEIVED_EVENTS_TOTAL = 5;
+  METRIC_NAME_SENT_EVENTS_TOTAL = 6;
+  METRIC_NAME_RECEIVED_BYTES_TOTAL = 7;
+  METRIC_NAME_SENT_BYTES_TOTAL = 8;
+  METRIC_NAME_ERRORS_TOTAL = 9;
+}
+
+message StreamComponentMetricsRequest {
+  int32 interval_ms = 1;
+  MetricName metric = 2;
+}
+
+message TotalMetric {
+  int64 value = 1;
+  map<string, int64> output_totals = 2;
+}
+
+message ThroughputMetric {
+  double value = 1;
+  map<string, double> output_throughputs = 2;
+}
+
+message StreamComponentMetricsResponse {
+  string component_id = 1;
+  oneof value {
+    TotalMetric total = 2;
+    ThroughputMetric throughput = 3;
+  }
+}
+
+message StreamHeartbeatRequest {
+  int32 interval_ms = 1;
+}
+
+message StreamHeartbeatResponse {
+  google.protobuf.Timestamp utc = 1;
+}
+
+message StreamUptimeRequest {
+  int32 interval_ms = 1;
+}
+
+message StreamUptimeResponse {
+  int64 uptime_seconds = 1;
+}
+
+message StreamComponentAllocatedBytesResponse {
+  string component_id = 1;
+  int64 allocated_bytes = 2;
+}
+
+message StreamOutputEventsRequest {
+  repeated string outputs_patterns = 1;
+  repeated string inputs_patterns = 2;
+  int32 limit = 3;
+  int32 interval_ms = 4;
+}
+
+message StreamOutputEventsResponse {
+  oneof event {
+    TappedEvent tapped_event = 1;
+    EventNotification notification = 2;
+  }
+}
+
+message TappedEvent {
+  string component_id = 1;
+  string component_type = 2;
+  string component_kind = 3;
+  event.EventWrapper event = 4;
+}
+
+message EventNotification {
+  string message = 1;
+}
+
